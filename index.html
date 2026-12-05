@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MB VIP 75s - Full Cầu & 15P Kết Hợp Model - admin @thanhnhatx</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #070b14;
+      color: #f8fafc;
+      overscroll-behavior: none;
+    }
+
+    #game-frame {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      border: 0;
+      z-index: 1;
+      background: #070b14;
+    }
+
+    #robot-widget {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 8px) + 8px);
+      right: calc(env(safe-area-inset-right, 8px) + 8px);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #robot-bubble {
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid rgba(56, 189, 248, 0.88);
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
+      text-align: center;
+      pointer-events: none;
+      min-width: 215px;
+      max-width: 325px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    #robot-bubble.win {
+      border-color: rgba(34, 197, 94, 0.95);
+      background: rgba(20, 83, 45, 0.96);
+    }
+
+    #robot-bubble.lose {
+      border-color: rgba(239, 68, 68, 0.95);
+      background: rgba(127, 29, 29, 0.96);
+    }
+
+    #robot-bubble.noisy {
+      border-color: rgba(251, 191, 36, 0.95);
+    }
+
+    #robot-bubble.skip {
+      border-color: rgba(245, 158, 11, 0.95);
+      background: rgba(69, 26, 3, 0.95);
+    }
+
+    .bubble-issue {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #38bdf8;
+      line-height: 1.15;
+      margin-bottom: 2px;
+    }
+
+    #robot-bubble.win .bubble-issue { color: #86efac; }
+    #robot-bubble.lose .bubble-issue { color: #fca5a5; }
+    #robot-bubble.skip .bubble-issue { color: #fcd34d; }
+
+    .bubble-pred {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fde047;
+      line-height: 1.2;
+    }
+
+    #robot-bubble.win .bubble-pred { color: #bbf7d0; }
+    #robot-bubble.lose .bubble-pred { color: #fecaca; }
+    #robot-bubble.skip .bubble-pred { color: #fbbf24; }
+
+    .bubble-pattern {
+      font-size: 10px;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-top: 2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bubble-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #robot-bubble.win .bubble-pattern { color: #dcfce7; }
+    #robot-bubble.lose .bubble-pattern { color: #fee2e2; }
+
+    .bot-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #robot-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(56, 189, 248, 0.9);
+      background: radial-gradient(circle at 30% 25%, #38bdf8, #1d4ed8 65%, #0f172a);
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.55);
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: robotFloat 2.6s ease-in-out infinite;
+    }
+
+    #robot-btn.dragging {
+      animation: none;
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+
+    #robot-btn:active {
+      transform: scale(0.94);
+    }
+
+    #history-toggle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.8px solid rgba(250, 204, 21, 0.88);
+      background: rgba(15, 23, 42, 0.95);
+      color: #fde047;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #history-toggle-btn:active {
+      transform: scale(0.92);
+    }
+
+    #history-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes robotFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .robot-svg {
+      width: 42px;
+      height: 42px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .robot-antenna-tip {
+      animation: blinkTip 1.4s infinite alternate;
+    }
+
+    @keyframes blinkTip {
+      0% { fill: #facc15; }
+      100% { fill: #22c55e; }
+    }
+
+    .robot-eye {
+      transform-origin: center;
+      animation: eyeBlink 3.6s infinite;
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.12); }
+    }
+
+    #history-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 8px;
+      padding-bottom: calc(env(safe-area-inset-bottom, 8px) + 8px);
+    }
+
+    #history-modal.hidden {
+      display: none;
+    }
+
+    .history-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      background: #0f172a;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #1e293b;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .sheet-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .sheet-title span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .sheet-btn {
+      padding: 6px 9px;
+      min-height: 32px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0f172a;
+      color: #e2e8f0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sheet-btn:active {
+      transform: scale(0.95);
+    }
+
+    .sheet-btn.danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .sheet-btn.active-lock {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(20, 83, 45, 0.45);
+    }
+
+    .diag-bar {
+      padding: 6px 12px;
+      font-size: 10.5px;
+      color: #93c5fd;
+      background: rgba(15, 23, 42, 0.98);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* KHỐI THỐNG KÊ 15 PHIÊN & KẾT HỢP MODEL */
+    .p15-box {
+      padding: 10px 12px;
+      background: #091224;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .p15-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .p15-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.2px;
+    }
+
+    .p15-verdict {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .p15-verdict.follow {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.55);
+    }
+
+    .p15-verdict.skip {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+    }
+
+    .p15-verdict.caution {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+    }
+
+    .p15-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .p15-combo-banner {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 11px;
+      color: #fde047;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .p15-reason {
+      font-size: 10.5px;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    .p15-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .p15-dot {
+      min-width: 22px;
+      height: 20px;
+      padding: 0 4px;
+      border-radius: 5px;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p15-dot.w {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+    }
+
+    .p15-dot.l {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+
+    .road-strip-box {
+      padding: 7px 12px;
+      background: #09101f;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .road-strip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .road-strip-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .dot-bead {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dot-tai {
+      background: rgba(239, 68, 68, 0.24);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.65);
+    }
+
+    .dot-xiu {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.65);
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 8px 12px;
+      background: #0b1120;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      text-align: center;
+    }
+
+    .sum-item {
+      background: rgba(30, 41, 59, 0.78);
+      border-radius: 10px;
+      padding: 6px 4px;
+    }
+
+    .sum-label {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .sum-val {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .sum-win { color: #4ade80; }
+    .sum-lose { color: #f87171; }
+    .sum-rate { color: #fde047; }
+
+    .history-list {
+      padding: 10px 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px;
+    }
+
+    .hist-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .hist-issue {
+      font-weight: 800;
+      color: #38bdf8;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hist-pattern-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .hist-detail {
+      font-size: 11px;
+      color: #e2e8f0;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .hist-badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-win {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .badge-lose {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 22px 8px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <iframe
+    id="game-frame"
+    src="about:blank"
+    allow="fullscreen; autoplay; clipboard-write"
+  ></iframe>
+
+  <div id="robot-widget">
+    <div id="robot-bubble">
+      <div class="bubble-issue">#-- • Bóng 4</div>
+      <div class="bubble-pred">Dự đoán: --</div>
+      <div class="bubble-pattern">Full Cầu + 15P Kết Hợp</div>
+      <div class="bubble-sub">Đang đồng bộ MB VIP 75s...</div>
+    </div>
+
+    <div class="bot-controls-row">
+      <button id="history-toggle-btn" title="Xem thống kê 15 phiên, kết hợp model & lịch sử" aria-label="Xem thống kê 15 phiên, kết hợp model & lịch sử">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l4 2" />
+        </svg>
+        <span id="history-badge">0</span>
+      </button>
+
+      <button id="robot-btn" title="Kéo để di chuyển trên màn hình" aria-label="Kéo để di chuyển robot">
+        <svg class="robot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="32" y1="6" x2="32" y2="15" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" />
+          <circle class="robot-antenna-tip" cx="32" cy="5" r="4" fill="#facc15" />
+          <rect x="7" y="24" width="6" height="14" rx="3" fill="#38bdf8" />
+          <rect x="51" y="24" width="6" height="14" rx="3" fill="#38bdf8" />
+          <rect x="13" y="15" width="38" height="32" rx="11" fill="#0f172a" stroke="#e0f2fe" stroke-width="2.5" />
+          <rect x="18" y="21" width="28" height="18" rx="6" fill="#020617" />
+          <circle class="robot-eye" cx="26" cy="30" r="3.6" fill="#38bdf8" />
+          <circle class="robot-eye" cx="38" cy="30" r="3.6" fill="#38bdf8" />
+          <path d="M26 35.5C28 37.2 36 37.2 38 35.5" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round" />
+          <rect x="24" y="49" width="16" height="6" rx="3" fill="#38bdf8" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="history-modal" class="hidden">
+    <div class="history-sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span>MB 75s • FULL CẦU + 15P KẾT HỢP</span>
+        </div>
+        <div class="sheet-actions">
+          <button id="toggle-safe-lock-btn" class="sheet-btn active-lock">Lọc: BẬT</button>
+          <button id="clear-history-btn" class="sheet-btn danger">Reset</button>
+          <button id="close-history-btn" class="sheet-btn">Đóng</button>
+        </div>
+      </div>
+
+      <div id="diag-bar" class="diag-bar">API: Đang kiểm tra lottery_id=48...</div>
+
+      <!-- KHỐI THỐNG KÊ 15 PHIÊN & KẾT HỢP MODEL -->
+      <div class="p15-box">
+        <div class="p15-top">
+          <span class="p15-title">THỐNG KÊ 15 PHIÊN & KẾT HỢP MODEL</span>
+          <span id="p15-verdict" class="p15-verdict caution">CHỜ ĐỦ MẪU</span>
+        </div>
+        <div id="p15-metrics" class="p15-metrics">
+          <span>Đúng/Sai: --</span>
+          <span>Tỉ lệ 15P: --</span>
+          <span>Gãy liên tiếp: 0</span>
+        </div>
+        <div id="p15-combo-banner" class="p15-combo-banner">
+          Kết hợp Model: Đang tổng hợp các dạng cầu & chống nghing...
+        </div>
+        <div id="p15-dots" class="p15-dots"></div>
+        <div id="p15-reason" class="p15-reason">Đang phân tích 15 phiên dự đoán gần nhất...</div>
+      </div>
+
+      <div class="road-strip-box">
+        <div class="road-strip-head">
+          <span>CHUỖI BÓNG 4 CHUẨN API (T >= 5, X <= 4)</span>
+          <span id="block-summary">Nhịp: --</span>
+        </div>
+        <div id="road-strip-dots" class="road-strip-dots"></div>
+      </div>
+
+      <div class="summary-bar">
+        <div class="sum-item">
+          <div class="sum-label">THẮNG</div>
+          <div id="stat-win" class="sum-val sum-win">0</div>
+        </div>
+        <div class="sum-item">
+          <div class="sum-label">THUA</div>
+          <div id="stat-lose" class="sum-val sum-lose">0</div>
+        </div>
+        <div class="sum-item">
+          <div class="sum-label">TỈ LỆ ĐÚNG</div>
+          <div id="stat-rate" class="sum-val sum-rate">0%</div>
+        </div>
+      </div>
+
+      <div id="history-list" class="history-list">
+        <div class="empty-msg">Chưa có lịch sử dự đoán nào...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TAI = "TAI";
+    const XIU = "XIU";
+
+    const _0x9a = (s, k = 73) => {
+      const b = Uint8Array.from(atob(s), c => c.charCodeAt(0));
+      return new TextDecoder().decode(b.map(x => x ^ k));
+    };
+
+    const GAME_URL = _0x9a("IT09OTpzZmYqLCtxOi0xZyU8KiJ7eXt9ZyomJGYkJisgJSxmdiAnPyA9LAomLSx0f3l7e314fGpm");
+    const API_URL = "https://yy88m.com/server/lottery/getCurrentLotteryInfo?lottery_id=48";
+
+    const STORAGE_KEY = _0x9a("KyY9Fjk7LC0gKj0gJicWLD8oJRYhIDo9JjswFisoJSV9Fj9+eg==");
+    const LAST_KEY_STORAGE = _0x9a("KyY9FiUoOj0WOiw9PSUsLRYiLDAWKyglJX0WP356");
+    const WIDGET_POS_KEY = _0x9a("KyY9Fj4gLS4sPRY5JjoWKyglJX0WP356");
+    const SAFE_LOCK_KEY = "THANHNHATX_SAFE_LOCK_V14_P15_COMBO";
+
+    const gameFrame = document.getElementById("game-frame");
+    const robotWidget = document.getElementById("robot-widget");
+    const robotBtn = document.getElementById("robot-btn");
+    const robotBubble = document.getElementById("robot-bubble");
+
+    const historyToggleBtn = document.getElementById("history-toggle-btn");
+    const historyBadge = document.getElementById("history-badge");
+    const historyModal = document.getElementById("history-modal");
+    const closeHistoryBtn = document.getElementById("close-history-btn");
+    const clearHistoryBtn = document.getElementById("clear-history-btn");
+    const toggleSafeLockBtn = document.getElementById("toggle-safe-lock-btn");
+    const diagBar = document.getElementById("diag-bar");
+
+    const p15Verdict = document.getElementById("p15-verdict");
+    const p15Metrics = document.getElementById("p15-metrics");
+    const p15ComboBanner = document.getElementById("p15-combo-banner");
+    const p15Dots = document.getElementById("p15-dots");
+    const p15Reason = document.getElementById("p15-reason");
+
+    const roadStripDots = document.getElementById("road-strip-dots");
+    const blockSummary = document.getElementById("block-summary");
+    const historyList = document.getElementById("history-list");
+    const statWin = document.getElementById("stat-win");
+    const statLose = document.getElementById("stat-lose");
+    const statRate = document.getElementById("stat-rate");
+
+    gameFrame.src = GAME_URL;
+
+    function safeReadStorage(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+
+    function safeWriteStorage(key, value) {
+      try { localStorage.setItem(key, value); } catch {}
+    }
+
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+
+    function loadLastSeenSettledKey() {
+      return safeReadStorage(LAST_KEY_STORAGE) || "";
+    }
+
+    function saveLastSeenSettledKey(key) {
+      safeWriteStorage(LAST_KEY_STORAGE, key || "");
+    }
+
+    function loadEvalHistory() {
+      try {
+        const raw = safeReadStorage(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveEvalHistory() {
+      safeWriteStorage(STORAGE_KEY, JSON.stringify(evalHistory.slice(0, 200)));
+    }
+
+    let safeLockEnabled = safeReadStorage(SAFE_LOCK_KEY) !== "0";
+    let canonicalApiHistory = [];
+    let evalHistory = loadEvalHistory();
+
+    const pendingPredictions = new Map();
+    let currentForecastIssue = "--";
+    let lastSeenSettledKey = loadLastSeenSettledKey();
+    let outcomeAlertUntil = 0;
+    let outcomeMessage = null;
+    let resetAlertTimer = null;
+    let diagText = "API: Đang kiểm tra lottery_id=48...";
+
+    function updateSafeLockButtonUI() {
+      if (!toggleSafeLockBtn) return;
+      toggleSafeLockBtn.textContent = safeLockEnabled ? "Lọc: BẬT" : "Lọc: TẮT";
+      toggleSafeLockBtn.classList.toggle("active-lock", safeLockEnabled);
+    }
+
+    toggleSafeLockBtn.addEventListener("click", () => {
+      safeLockEnabled = !safeLockEnabled;
+      safeWriteStorage(SAFE_LOCK_KEY, safeLockEnabled ? "1" : "0");
+      updateSafeLockButtonUI();
+      if (currentForecastIssue !== "--" && canonicalApiHistory.length > 0) {
+        const latestApiIssue = canonicalApiHistory[canonicalApiHistory.length - 1].issue;
+        const nextPred = computePrediction(canonicalApiHistory);
+        pendingPredictions.set(currentForecastIssue, {
+          issue: currentForecastIssue,
+          baseIssue: latestApiIssue,
+          ...nextPred
+        });
+      }
+      renderHistoryModal();
+      renderBubble();
+    });
+
+    function clampWidgetToViewport() {
+      const w = robotWidget.offsetWidth || 215;
+      const h = robotWidget.offsetHeight || 120;
+      const maxX = Math.max(6, window.innerWidth - w - 6);
+      const maxY = Math.max(6, window.innerHeight - h - 6);
+      const rect = robotWidget.getBoundingClientRect();
+      if (!robotWidget.style.left || robotWidget.style.right !== "auto") return;
+      robotWidget.style.left = `${Math.max(6, Math.min(maxX, rect.left))}px`;
+      robotWidget.style.top = `${Math.max(6, Math.min(maxY, rect.top))}px`;
+    }
+
+    function applySavedWidgetPos() {
+      try {
+        const raw = safeReadStorage(WIDGET_POS_KEY);
+        if (!raw) return;
+        const pos = JSON.parse(raw);
+        if (typeof pos?.left === "number" && typeof pos?.top === "number") {
+          const w = robotWidget.offsetWidth || 215;
+          const h = robotWidget.offsetHeight || 120;
+          const maxX = Math.max(6, window.innerWidth - w - 6);
+          const maxY = Math.max(6, window.innerHeight - h - 6);
+          robotWidget.style.right = "auto";
+          robotWidget.style.left = `${Math.max(6, Math.min(maxX, pos.left))}px`;
+          robotWidget.style.top = `${Math.max(6, Math.min(maxY, pos.top))}px`;
+        }
+      } catch {}
+    }
+
+    function saveWidgetPos() {
+      const rect = robotWidget.getBoundingClientRect();
+      safeWriteStorage(WIDGET_POS_KEY, JSON.stringify({
+        left: Math.round(rect.left),
+        top: Math.round(rect.top)
+      }));
+    }
+
+    window.addEventListener("resize", clampWidgetToViewport);
+
+    function compareIssueIds(a, b) {
+      const sa = String(a || "").replace(/\D/g, "");
+      const sb = String(b || "").replace(/\D/g, "");
+      if (sa && sb) {
+        try {
+          const ba = BigInt(sa);
+          const bb = BigInt(sb);
+          return ba < bb ? -1 : (ba > bb ? 1 : 0);
+        } catch {}
+      }
+      return String(a).localeCompare(String(b));
+    }
+
+    function incrementIssueId(issueStr) {
+      const raw = String(issueStr || "").trim();
+      const digits = raw.replace(/\D/g, "");
+      if (!digits) return "--";
+      try {
+        return String(BigInt(digits) + 1n);
+      } catch {
+        return "--";
+      }
+    }
+
+    function encodeBlocks(seq) {
+      if (!seq || !seq.length) return [];
+      const blocks = [];
+      let curSide = seq[0];
+      let curLen = 1;
+      for (let i = 1; i < seq.length; i++) {
+        if (seq[i] === curSide) curLen += 1;
+        else {
+          blocks.push([curSide, curLen]);
+          curSide = seq[i];
+          curLen = 1;
+        }
+      }
+      blocks.push([curSide, curLen]);
+      return blocks;
+    }
+
+    function opp(side) {
+      return side === TAI ? XIU : TAI;
+    }
+
+    function vi(side) {
+      if (side === TAI) return "Tài";
+      if (side === XIU) return "Xỉu";
+      return "Chờ";
+    }
+
+    function toSide(val) {
+      if (val === TAI || val === "Tài" || val === "T") return TAI;
+      if (val === XIU || val === "Xỉu" || val === "X") return XIU;
+      return null;
+    }
+
+    function arraysEqual(a, b) {
+      return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
+    }
+
+    function stDev(arr) {
+      if (!Array.isArray(arr) || arr.length < 2) return 0;
+      const mean = arr.reduce((s, v) => s + v, 0) / arr.length;
+      const variance = arr.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / arr.length;
+      return Math.sqrt(variance);
+    }
+
+    function getRecentConsecutiveLosses() {
+      let losses = 0;
+      for (const item of evalHistory) {
+        if (item.isSkip) continue;
+        if (!item.isWin) losses++;
+        else break;
+      }
+      return losses;
+    }
+
+    // =========================================================================
+    // BỘ LOGIC CẦU BẠN CUNG CẤP (ĐÃ CHUẨN HÓA CHO CHUỖI BÓNG 4 MB 75S)
+    // Lưu ý: history ở đây sắp xếp mới nhất -> cũ nhất (index 0 là kỳ mới nhất)
+    // =========================================================================
+    function buildAdaptedLogicHistory(apiSeqDesc) {
+      return apiSeqDesc.map((item, idx) => {
+        const b4 = typeof item.ball4Val === "number" && !Number.isNaN(item.ball4Val)
+          ? item.ball4Val
+          : (item.result === TAI ? 7 : 3);
+        // Quy đổi bóng 4 (0..9) sang thang tổng mô phỏng 3..18 để tương thích các logic tính tổng
+        const tong = Math.max(3, Math.min(18, Math.round(3 + (b4 / 9) * 15)));
+        const phienNum = parseInt(String(item.issue || "").replace(/\D/g, "").slice(-6), 10) || (1000 - idx);
+        return {
+          phien: phienNum,
+          ket_qua: item.result === TAI ? "Tài" : "Xỉu",
+          tong,
+          ball4: b4
+        };
+      });
+    }
+
+    function logicGocBet(history) {
+      if (history.length >= 3 && history[0].ket_qua === history[1].ket_qua && history[1].ket_qua === history[2].ket_qua) {
+        return { prediction: history[0].ket_qua, reason: "Cầu Bệt" };
+      }
+      return { prediction: null, reason: null };
+    }
+
+    function logicGoc11(history) {
+      if (history.length >= 4 && history[0].ket_qua !== history[1].ket_qua && history[1].ket_qua !== history[2].ket_qua) {
+        return { prediction: history[1].ket_qua, reason: "Cầu 1-1" };
+      }
+      return { prediction: null, reason: null };
+    }
+
+    function logicGocBeBetDai(history) {
+      if (history.length >= 5) {
+        const results = history.slice(0, 5).map(h => h.ket_qua);
+        if (results.every(val => val === results[0])) {
+          return {
+            prediction: results[0] === "Xỉu" ? "Tài" : "Xỉu",
+            reason: "Bẻ cầu bệt dài"
+          };
+        }
+      }
+      return { prediction: null, reason: null };
+    }
+
+    function predictLogic1(history) {
+      if (!history || history.length < 10) return null;
+      const lastSession = history[0];
+      const lastDigitOfSession = parseInt(lastSession.phien, 10) % 10;
+      const indicatorSum = lastDigitOfSession + lastSession.tong;
+      return indicatorSum % 2 === 0 ? "Xỉu" : "Tài";
+    }
+
+    function predictLogic2(history) {
+      if (history.length < 15) return null;
+      const nextSessionId = parseInt(history[0].phien, 10) + 1;
+      let thuanScore = 0;
+      let nghichScore = 0;
+      const analysisWindow = Math.min(history.length, 60);
+      for (let i = 0; i < analysisWindow; i++) {
+        const session = history[i];
+        const isEvenSid = parseInt(session.phien, 10) % 2 === 0;
+        const weight = 1.0 - (i / analysisWindow) * 0.6;
+        if ((isEvenSid && session.ket_qua === "Xỉu") || (!isEvenSid && session.ket_qua === "Tài")) {
+          thuanScore += weight;
+        }
+        if ((isEvenSid && session.ket_qua === "Tài") || (!isEvenSid && session.ket_qua === "Xỉu")) {
+          nghichScore += weight;
+        }
+      }
+      const currentSessionIsEven = nextSessionId % 2 === 0;
+      if (thuanScore > nghichScore * 1.15) return currentSessionIsEven ? "Xỉu" : "Tài";
+      if (nghichScore > thuanScore * 1.15) return currentSessionIsEven ? "Tài" : "Xỉu";
+      return null;
+    }
+
+    function predictLogic3(history) {
+      if (history.length < 15) return null;
+      const analysisWindow = Math.min(history.length, 50);
+      const lastXTotals = history.slice(0, analysisWindow).map(s => s.tong);
+      const average = lastXTotals.reduce((sum, val) => sum + val, 0) / analysisWindow;
+      const stdDevValue = lastXTotals.length >= 2 ? stDev(lastXTotals) : 0;
+      if (average < 10.5 - (0.8 * stdDevValue)) return "Xỉu";
+      if (average > 10.5 + (0.8 * stdDevValue)) return "Tài";
+      return null;
+    }
+
+    function predictLogic4(history) {
+      if (history.length < 20) return null;
+      const results = history.map(s => s.ket_qua);
+      for (const length of [6, 5, 4]) {
+        if (results.length < length + 2) continue;
+        const recentPattern = results.slice(0, length).reverse().join("");
+        let taiFollows = 0;
+        let xiuFollows = 0;
+        for (let i = length; i < Math.min(results.length - 1, 200); i++) {
+          const patternToMatch = results.slice(i, i + length).reverse().join("");
+          if (patternToMatch === recentPattern) {
+            const nextResult = results[i - 1];
+            if (nextResult === "Tài") taiFollows += 1;
+            else xiuFollows += 1;
+          }
+        }
+        const totalMatches = taiFollows + xiuFollows;
+        if (totalMatches >= 2) {
+          if (taiFollows / totalMatches >= 0.70) return "Tài";
+          if (xiuFollows / totalMatches >= 0.70) return "Xỉu";
+        }
+      }
+      return null;
+    }
+
+    function predictLogic5(history) {
+      if (history.length < 25) return null;
+      const sumCounts = {};
+      const analysisWindow = Math.min(history.length, 400);
+      for (let i = 0; i < analysisWindow; i++) {
+        const total = history[i].tong;
+        const weight = 1.0 - (i / analysisWindow) * 0.8;
+        sumCounts[total] = (sumCounts[total] || 0) + weight;
+      }
+      const keys = Object.keys(sumCounts);
+      if (!keys.length) return null;
+      const mostFrequentSum = parseInt(keys.reduce((a, b) => sumCounts[a] > sumCounts[b] ? a : b), 10);
+      if (mostFrequentSum <= 10) return "Xỉu";
+      if (mostFrequentSum >= 11) return "Tài";
+      return null;
+    }
+
+    function predictLogic7(history) {
+      if (history.length < 4) return null;
+      const recentResults = history.slice(0, 4).map(s => s.ket_qua);
+      if (recentResults.every(val => val === recentResults[0])) {
+        return recentResults[0];
+      }
+      return null;
+    }
+
+    function predictLogic8(history) {
+      if (history.length < 20) return null;
+      const longTermTotals = history.slice(1, 31).map(s => s.tong);
+      const longTermAverage = longTermTotals.reduce((sum, val) => sum + val, 0) / longTermTotals.length;
+      const lastSessionTotal = history[0].tong;
+      if (lastSessionTotal > longTermAverage + 2.5) return "Xỉu";
+      if (lastSessionTotal < longTermAverage - 2.5) return "Tài";
+      return null;
+    }
+
+    function predictLogic11(history) {
+      if (history.length < 5) return null;
+      const results = history.slice(0, 5).reverse().map(h => h.ket_qua[0]).join("");
+      const patterns = {
+        "TXTX": "T",
+        "XTXT": "X",
+        "TTXX": "T",
+        "XXTT": "X"
+      };
+      for (const p in patterns) {
+        if (results.endsWith(p)) {
+          return patterns[p] === "T" ? "Tài" : "Xỉu";
+        }
+      }
+      return null;
+    }
+
+    function predictLogic17(history) {
+      if (history.length < 25) return null;
+      const totals = history.slice(0, 100).map(s => s.tong);
+      const mean = totals.reduce((sum, val) => sum + val, 0) / totals.length;
+      const stdDevValue = totals.length >= 2 ? stDev(totals) : 0;
+      const zScore = stdDevValue > 0 ? Math.abs(history[0].tong - mean) / stdDevValue : 0;
+      if (zScore >= 1.5) {
+        return history[0].tong > mean ? "Xỉu" : "Tài";
+      }
+      return null;
+    }
+
+    function predictLogic21(history) {
+      if (history.length < 10) return null;
+      const patternArr = history.map(h => h.ket_qua[0]);
+      const votes = { "Tài": 0, "Xỉu": 0 };
+      for (const winSize of [5, 10, 20]) {
+        if (patternArr.length < winSize) continue;
+        const subPattern = patternArr.slice(0, winSize);
+        const taiCount = subPattern.filter(char => char === "T").length;
+        const xiuCount = subPattern.filter(char => char === "X").length;
+        if (taiCount > xiuCount * 1.2) votes["Tài"] += 1;
+        if (xiuCount > taiCount * 1.2) votes["Xỉu"] += 1;
+      }
+      if (votes["Tài"] > votes["Xỉu"]) return "Tài";
+      if (votes["Xỉu"] > votes["Tài"]) return "Xỉu";
+      return null;
+    }
+
+    // Bắt thêm dạng cầu: 1-2-1, 3-2-1, 1-2-3, Nghiêng 5/7, Đôi 2-2
+    function detectExtraRoadPatterns(seqAsc, blocksAsc) {
+      if (!seqAsc.length || !blocksAsc.length) {
+        return { side: TAI, name: "Chờ cầu", locked: false };
+      }
+      const lastSide = seqAsc[seqAsc.length - 1];
+      const oppSide = opp(lastSide);
+      const curLen = blocksAsc[blocksAsc.length - 1][1];
+      const prev1Len = blocksAsc.length >= 2 ? blocksAsc[blocksAsc.length - 2][1] : 0;
+      const lens = blocksAsc.map(b => b[1]);
+
+      if (lens.length >= 2 && arraysEqual(lens.slice(-2), [1, 2])) {
+        return { side: oppSide, name: "Cầu 1-2-1", locked: true };
+      }
+      if (lens.length >= 2 && arraysEqual(lens.slice(-2), [3, 2])) {
+        return { side: oppSide, name: "Cầu 3-2-1", locked: true };
+      }
+      if (lens.length >= 3 && (arraysEqual(lens.slice(-3), [1, 2, 1]) || arraysEqual(lens.slice(-3), [1, 2, 2]))) {
+        return { side: lastSide, name: "Cầu 1-2-3", locked: true };
+      }
+      if (prev1Len === 2 && curLen === 2) {
+        return { side: oppSide, name: "Cắt Đôi 2-2", locked: false };
+      }
+
+      const last7 = seqAsc.slice(-7);
+      const t7 = last7.filter(x => x === TAI).length;
+      if (last7.length === 7 && (t7 === 5 || t7 === 2)) {
+        return { side: t7 === 5 ? TAI : XIU, name: `Nghiêng 7 (${t7}T-${7 - t7}X)`, locked: false };
+      }
+
+      const last5 = seqAsc.slice(-5);
+      const t5 = last5.filter(x => x === TAI).length;
+      if (last5.length === 5 && (t5 === 4 || t5 === 1)) {
+        return { side: t5 === 4 ? TAI : XIU, name: `Nghiêng 5 (${t5}T-${5 - t5}X)`, locked: false };
+      }
+
+      return { side: oppSide, name: "Nhịp Đảo", locked: false };
+    }
+
+    function runSuperModelEngine(seqAsc, apiSeqDesc, learnedPatterns = {}) {
+      const historyDesc = buildAdaptedLogicHistory(apiSeqDesc);
+      if (!historyDesc.length) {
+        return { side: TAI, reasonText: "Đang khởi động", rawConf: 0.52 };
+      }
+
+      const allLogics = [
+        { func: logicGocBet, weight: 1.2, type: "goc" },
+        { func: logicGoc11, weight: 1.2, type: "goc" },
+        { func: logicGocBeBetDai, weight: 1.3, type: "goc" },
+        { func: predictLogic1, weight: 0.8 },
+        { func: predictLogic2, weight: 1.1 },
+        { func: predictLogic3, weight: 0.9 },
+        { func: predictLogic4, weight: 1.5 },
+        { func: predictLogic5, weight: 0.9 },
+        { func: predictLogic7, weight: 1.2 },
+        { func: predictLogic8, weight: 1.3 },
+        { func: predictLogic11, weight: 1.4 },
+        { func: predictLogic17, weight: 1.3 },
+        { func: predictLogic21, weight: 1.5 }
+      ];
+
+      const votes = { "Tài": 0, "Xỉu": 0 };
+      const reasons = { "Tài": [], "Xỉu": [] };
+
+      for (const { func: logicFunc, weight, type } of allLogics) {
+        try {
+          let prediction = null;
+          let reasonText = null;
+          if (type === "goc") {
+            const out = logicFunc(historyDesc);
+            prediction = out.prediction;
+            reasonText = out.reason;
+          } else {
+            prediction = logicFunc(historyDesc);
+            reasonText = logicFunc.name;
+          }
+          if (prediction === "Tài" || prediction === "Xỉu") {
+            votes[prediction] += weight;
+            if (reasonText) reasons[prediction].push(reasonText);
+          }
+        } catch {}
+      }
+
+      const historyChars = historyDesc.map(h => h.ket_qua[0]);
+      for (let length = Math.min(historyChars.length, 6); length > 3; length--) {
+        const currentPattern = historyChars.slice(0, length).join("");
+        if (learnedPatterns && learnedPatterns[currentPattern]) {
+          const p = learnedPatterns[currentPattern];
+          votes[p] += 2.0;
+          reasons[p].push(`Mẫu học ${currentPattern}`);
+          break;
+        }
+      }
+
+      const blocksAsc = encodeBlocks(seqAsc);
+      const extraRoad = detectExtraRoadPatterns(seqAsc, blocksAsc);
+      const extraSideVi = extraRoad.side === TAI ? "Tài" : "Xỉu";
+      votes[extraSideVi] += 1.35;
+      reasons[extraSideVi].push(extraRoad.name);
+
+      let finalVi = "Tài";
+      let topReasons = [];
+      if (votes["Tài"] === 0 && votes["Xỉu"] === 0) {
+        finalVi = historyDesc[0].ket_qua;
+        topReasons = ["Theo phiên trước"];
+      } else if (votes["Tài"] > votes["Xỉu"]) {
+        finalVi = "Tài";
+        topReasons = reasons["Tài"];
+      } else if (votes["Xỉu"] > votes["Tài"]) {
+        finalVi = "Xỉu";
+        topReasons = reasons["Xỉu"];
+      } else {
+        finalVi = parseInt(historyDesc[0].phien, 10) % 2 === 0 ? "Tài" : "Xỉu";
+        topReasons = ["Cân bằng chẵn/lẻ"];
+      }
+
+      const totalVotes = votes["Tài"] + votes["Xỉu"];
+      const ratio = totalVotes > 0 ? Math.max(votes["Tài"], votes["Xỉu"]) / totalVotes : 0.5;
+
+      return {
+        side: finalVi === "Tài" ? TAI : XIU,
+        reasonText: topReasons.slice(0, 2).join(" • ") || extraRoad.name,
+        rawConf: ratio,
+        extraRoad
+      };
+    }
+
+    // =========================================================================
+    // THỐNG KÊ 15 PHIÊN DỰ ĐOÁN: NÊN BÁM / NÊN BỎ QUA
+    // =========================================================================
+    function evaluateLast15Predictions() {
+      const recent15 = evalHistory.filter(i => !i.isSkip).slice(0, 15);
+      const count = recent15.length;
+      const wins = recent15.filter(i => i.isWin).length;
+      const losses = count - wins;
+      const rate = count > 0 ? Math.round((wins / count) * 100) : 0;
+
+      let streakLoss = 0;
+      for (const item of recent15) {
+        if (!item.isWin) streakLoss++;
+        else break;
+      }
+
+      // Kiểm tra độ nghing kết quả dự đoán (quá nhiều Tài hoặc quá nhiều Xỉu trong 15 phiên)
+      let pickTai15 = 0;
+      let pickXiu15 = 0;
+      for (const item of recent15) {
+        if (item.pickVi === "Tài") pickTai15++;
+        else if (item.pickVi === "Xỉu") pickXiu15++;
+      }
+      const skewDiff = pickTai15 - pickXiu15;
+      const isSkewed15 = count >= 6 && Math.abs(skewDiff) >= 5;
+
+      let verdict = "CHỜ ĐỦ MẪU";
+      let verdictClass = "caution";
+      let shouldFollow = false;
+      let shouldSkip = false;
+      let reason = "Cần thêm dữ liệu dự đoán (tối thiểu 5-15 phiên) để đánh giá nên bám hay bỏ qua.";
+
+      if (streakLoss >= 2) {
+        verdict = "NÊN BỎ QUA";
+        verdictClass = "skip";
+        shouldFollow = false;
+        shouldSkip = true;
+        reason = `Đang gãy liên tiếp ${streakLoss} tay trong 15 phiên -> Nên bỏ qua, chờ cầu ổn định lại.`;
+      } else if (count >= 6 && rate <= 40) {
+        verdict = "NÊN BỎ QUA";
+        verdictClass = "skip";
+        shouldFollow = false;
+        shouldSkip = true;
+        reason = `15 phiên đạt ${wins}/${count} (${rate}%) -> Hiệu suất thấp, nên bỏ qua.`;
+      } else if (count >= 5 && rate >= 60 && !isSkewed15) {
+        verdict = "NÊN BÁM";
+        verdictClass = "follow";
+        shouldFollow = true;
+        shouldSkip = false;
+        reason = `15 phiên đạt ${wins}/${count} (${rate}%), cân bằng tốt (${pickTai15}T/${pickXiu15}X) -> Nên bám.`;
+      } else if (count > 0) {
+        verdict = "CÂN NHẮC";
+        verdictClass = "caution";
+        shouldFollow = false;
+        shouldSkip = false;
+        reason = isSkewed15
+          ? `15 phiên hơi nghing ${skewDiff > 0 ? `Tài (${pickTai15}T/${pickXiu15}X)` : `Xỉu (${pickXiu15}X/${pickTai15}T)`} -> Đã bật tự cân bằng chống nghing.`
+          : `15 phiên hiện tại ${wins}/${count} (${rate}%) -> Vào nhẹ và quan sát thêm.`;
+      }
+
+      return {
+        count,
+        wins,
+        losses,
+        rate,
+        streakLoss,
+        pickTai15,
+        pickXiu15,
+        skewDiff,
+        isSkewed15,
+        verdict,
+        verdictClass,
+        shouldFollow,
+        shouldSkip,
+        reason,
+        recent15
+      };
+    }
+
+    // =========================================================================
+    // KẾT HỢP MODEL & CHỐNG NGHING KẾT QUẢ DỰ ĐOÁN
+    // =========================================================================
+    function computePrediction(historyAsc) {
+      const seqAsc = historyAsc.map(x => x.result).filter(Boolean);
+      const blocksAsc = encodeBlocks(seqAsc);
+      const apiSeqDesc = historyAsc.slice().reverse();
+      const p15 = evaluateLast15Predictions();
+      const consecLosses = getRecentConsecutiveLosses();
+
+      if (!seqAsc.length || !blocksAsc.length) {
+        return {
+          pickVi: "Tài",
+          side: TAI,
+          isSkip: false,
+          skipReason: "",
+          rate: 56,
+          isNoisy: false,
+          comboSummary: "Kết hợp Model: Đang chờ dữ liệu chuỗi bóng 4...",
+          patternLabel: "Kết Hợp Model",
+          subLabel: "Đang đồng bộ MB VIP 75s..."
+        };
+      }
+
+      // Model 1: Siêu tổ hợp logic bạn gửi + dạng cầu 1-2-1, 3-2-1, 1-2-3, Nghiêng 5/7, Đôi 2-2
+      const superOut = runSuperModelEngine(seqAsc, apiSeqDesc);
+
+      // Model 2: Điều tiết chống nghing theo 15 phiên dự đoán & phân bố thực tế gần đây
+      const recent12 = seqAsc.slice(-12);
+      const actualT12 = recent12.filter(x => x === TAI).length;
+      const actualX12 = recent12.length - actualT12;
+
+      let balanceSide = superOut.side;
+      if (p15.skewDiff >= 5) {
+        // Nếu 15 phiên dự đoán đang nghing Tài quá nhiều -> kéo nhẹ về Xỉu để chống nghing
+        balanceSide = XIU;
+      } else if (p15.skewDiff <= -5) {
+        // Nếu 15 phiên dự đoán đang nghing Xỉu quá nhiều -> kéo nhẹ về Tài để chống nghing
+        balanceSide = TAI;
+      } else if (actualT12 - actualX12 >= 4) {
+        balanceSide = XIU;
+      } else if (actualX12 - actualT12 >= 4) {
+        balanceSide = TAI;
+      }
+
+      // Model 3: Lực trung bình bóng 4 gần nhất
+      const recentB4 = historyAsc.slice(-8).filter(x => typeof x.ball4Val === "number" && !Number.isNaN(x.ball4Val));
+      const avgB4 = recentB4.length ? (recentB4.reduce((s, x) => s + x.ball4Val, 0) / recentB4.length) : 4.5;
+      const b4Side = avgB4 >= 5.2 ? TAI : (avgB4 <= 3.8 ? XIU : opp(seqAsc[seqAsc.length - 1]));
+
+      // Tổng hợp điểm chống dồn phiếu 1 chiều
+      let scoreTai = 0;
+      scoreTai += (superOut.side === TAI ? 1 : 0) * 0.50;
+      scoreTai += (balanceSide === TAI ? 1 : 0) * 0.30;
+      scoreTai += (b4Side === TAI ? 1 : 0) * 0.20;
+
+      let finalSide = scoreTai >= 0.5 ? TAI : XIU;
+
+      // Nếu lệch quá sát 0.5 và đang nghing kết quả 15 phiên, ưu tiên bên cân bằng
+      if (Math.abs(scoreTai - 0.5) < 0.08 && p15.isSkewed15) {
+        finalSide = balanceSide;
+      }
+
+      const locked = Boolean(superOut.extraRoad?.locked);
+      let isSkip = false;
+      let skipReason = "";
+      if (safeLockEnabled && seqAsc.length >= 6 && consecLosses >= 2 && !locked) {
+        isSkip = true;
+        skipReason = `15P gãy ${consecLosses} tay -> Nên bỏ qua`;
+      }
+
+      const votesForFinal =
+        (superOut.side === finalSide ? 1 : 0) +
+        (balanceSide === finalSide ? 1 : 0) +
+        (b4Side === finalSide ? 1 : 0);
+
+      // Trần xác suất tối đa 78% để tránh báo quá cao khi gặp biến động
+      const p15Adj = p15.count >= 5 ? Math.round((p15.rate - 50) * 0.22) : 0;
+      const basePct = votesForFinal >= 2 ? 64 : 58;
+      const pct = Math.min(78, Math.max(55, basePct + p15Adj - consecLosses * 3));
+
+      const antiSkewNote = p15.isSkewed15 ? " • Chống nghing: BẬT" : "";
+      const comboSummary = `Kết hợp Model: Cầu(${vi(superOut.side)}) + CânBằng(${vi(balanceSide)}) + B4(${vi(b4Side)}) -> ${vi(finalSide)}${antiSkewNote}`;
+
+      return {
+        pickVi: isSkip ? "BỎ QUA" : vi(finalSide),
+        side: finalSide,
+        isSkip,
+        skipReason,
+        rate: pct,
+        isNoisy: p15.shouldSkip || p15.isSkewed15,
+        comboSummary,
+        patternLabel: isSkip ? `BỎ QUA (${consecLosses}/2 SAI)` : `${superOut.reasonText} • ${p15.verdict}`,
+        subLabel: isSkip ? skipReason : `15P: ${p15.wins}/${p15.count} (${p15.rate}%) • ${p15.pickTai15}T/${p15.pickXiu15}X`
+      };
+    }
+
+    function render15SessionPanel() {
+      const p15 = evaluateLast15Predictions();
+      const pred = getDisplayPrediction();
+
+      p15Verdict.textContent = p15.verdict;
+      p15Verdict.className = `p15-verdict ${p15.verdictClass}`;
+
+      p15Metrics.innerHTML = `
+        <span>Đúng/Sai: <b>${p15.wins}/${p15.losses}</b> (${p15.count}/15P)</span>
+        <span>Tỉ lệ 15P: <b>${p15.rate}%</b></span>
+        <span>Gãy liên tiếp: <b>${p15.streakLoss}</b></span>
+      `;
+
+      p15ComboBanner.textContent = pred.comboSummary || `Kết hợp Model: ${pred.pickVi}`;
+      p15Reason.textContent = p15.reason;
+
+      if (!p15.recent15.length) {
+        p15Dots.innerHTML = `<span style="font-size:10.5px;color:#64748b;">Chưa có phiên dự đoán nào trong 15 phiên gần nhất</span>`;
+        return;
+      }
+
+      p15Dots.innerHTML = p15.recent15.slice().reverse().map((item, idx) => `
+        <span class="p15-dot ${item.isWin ? "w" : "l"}" title="#${item.issue}: Bắt ${item.pickVi} vs ${item.actualVi}">
+          ${idx + 1}:${item.isWin ? "✓" : "✕"}
+        </span>
+      `).join("");
+    }
+
+    function renderRoadStrip() {
+      const recent24 = canonicalApiHistory.slice(-24);
+      if (!recent24.length) {
+        roadStripDots.innerHTML = `<span style="font-size:11px;color:#64748b;">Chưa có dữ liệu chuỗi API</span>`;
+        blockSummary.textContent = "Nhịp: --";
+        return;
+      }
+
+      roadStripDots.innerHTML = recent24.map(item => {
+        const isTai = item.result === TAI;
+        return `<span class="dot-bead ${isTai ? "dot-tai" : "dot-xiu"}" title="#${item.issue}: Bóng 4 = ${item.ball4Val ?? ""} (${item.labelVi})">${isTai ? "T" : "X"}</span>`;
+      }).join("");
+
+      const blocks = encodeBlocks(canonicalApiHistory.slice(-36).map(x => x.result));
+      const runLens = blocks.slice(-7).map(b => `${b[0] === TAI ? "T" : "X"}${b[1]}`).join("-");
+      blockSummary.textContent = `Nhịp: ${runLens}`;
+    }
+
+    function renderHistoryModal() {
+      const evaluatedOnly = evalHistory.filter(item => !item.isSkip);
+      const total = evaluatedOnly.length;
+      const wins = evaluatedOnly.filter(item => item.isWin).length;
+      const loses = total - wins;
+      const winPct = total ? Math.round((wins / total) * 100) : 0;
+
+      historyBadge.textContent = String(total);
+      statWin.textContent = String(wins);
+      statLose.textContent = String(loses);
+      statRate.textContent = `${winPct}%`;
+      diagBar.textContent = diagText;
+
+      render15SessionPanel();
+      renderRoadStrip();
+
+      if (!evalHistory.length) {
+        historyList.innerHTML = `<div class="empty-msg">Đang theo dõi thống kê 15 phiên & dự đoán kết hợp model...</div>`;
+        return;
+      }
+
+      historyList.innerHTML = evalHistory.map(item => `
+        <div class="hist-row">
+          <div class="hist-left">
+            <div class="hist-issue">
+              <span>Phiên #${item.issue}</span>
+              <span class="hist-pattern-tag">${item.patternLabel || "Bóng 4"}</span>
+              <span style="color:#94a3b8;font-weight:500;font-size:10.5px;">${item.time || ""}</span>
+            </div>
+            <div class="hist-detail">
+              Bắt: <b>${item.pickVi} (${item.rate}%)</b> • Bóng 4: <b>${item.ball4Val ?? "-"} (${item.actualVi})</b>${item.numsText ? ` [${item.numsText}]` : ""}
+            </div>
+          </div>
+          <span class="hist-badge ${item.isWin ? "badge-win" : "badge-lose"}">
+            ${item.isWin ? "ĐÚNG" : "SAI"}
+          </span>
+        </div>
+      `).join("");
+    }
+
+    (function enableTouchDrag() {
+      let dragging = false;
+      let moved = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      function onStart(clientX, clientY) {
+        dragging = true;
+        moved = false;
+        const rect = robotWidget.getBoundingClientRect();
+        origLeft = rect.left;
+        origTop = rect.top;
+        startX = clientX;
+        startY = clientY;
+        robotWidget.style.right = "auto";
+        robotWidget.style.left = `${origLeft}px`;
+        robotWidget.style.top = `${origTop}px`;
+        robotBtn.classList.add("dragging");
+      }
+
+      function onMove(clientX, clientY, e) {
+        if (!dragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          moved = true;
+          if (e && e.cancelable) e.preventDefault();
+        }
+        const maxX = Math.max(6, window.innerWidth - robotWidget.offsetWidth - 6);
+        const maxY = Math.max(6, window.innerHeight - robotWidget.offsetHeight - 6);
+        robotWidget.style.left = `${Math.max(6, Math.min(maxX, origLeft + dx))}px`;
+        robotWidget.style.top = `${Math.max(6, Math.min(maxY, origTop + dy))}px`;
+      }
+
+      function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        robotBtn.classList.remove("dragging");
+        if (moved) saveWidgetPos();
+      }
+
+      robotBtn.addEventListener("touchstart", (e) => {
+        const t = e.touches[0];
+        if (t) onStart(t.clientX, t.clientY);
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        if (t) onMove(t.clientX, t.clientY, e);
+      }, { passive: false });
+
+      window.addEventListener("touchend", onEnd);
+      window.addEventListener("touchcancel", onEnd);
+
+      robotBtn.addEventListener("mousedown", (e) => onStart(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY, e));
+      window.addEventListener("mouseup", onEnd);
+    })();
+
+    historyToggleBtn.addEventListener("click", () => {
+      renderHistoryModal();
+      historyModal.classList.remove("hidden");
+    });
+
+    closeHistoryBtn.addEventListener("click", () => {
+      historyModal.classList.add("hidden");
+    });
+
+    historyModal.addEventListener("click", (e) => {
+      if (e.target === historyModal) historyModal.classList.add("hidden");
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      evalHistory = [];
+      pendingPredictions.clear();
+      lastSeenSettledKey = "";
+      safeRemoveStorage(STORAGE_KEY);
+      safeRemoveStorage(LAST_KEY_STORAGE);
+      renderHistoryModal();
+      renderBubble();
+    });
+
+    function getUrls(rawUrl) {
+      const enc = encodeURIComponent(rawUrl);
+      return [
+        rawUrl,
+        `${_0x9a("IT09OTpzZmYqJjs6OTsmMTBnICZmdg==")}${enc}`,
+        `${_0x9a("IT09OTpzZmYoOSBnKCUlJjsgLiAnOmc+ICdmOyg+djw7JXQ=")}${enc}`
+      ];
+    }
+
+    async function fetchApi(rawUrl) {
+      let lastErr = null;
+      for (const endpoint of getUrls(rawUrl)) {
+        try {
+          const res = await fetch(endpoint, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const txt = await res.text();
+          return JSON.parse(txt);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Fetch failed");
+    }
+
+    function extractNumbers(rawVal) {
+      if (Array.isArray(rawVal)) return rawVal.map(Number).filter(n => !Number.isNaN(n));
+      if (typeof rawVal === "number" && !Number.isNaN(rawVal)) {
+        return String(rawVal).split("").map(Number).filter(n => !Number.isNaN(n));
+      }
+      if (typeof rawVal === "string" && rawVal.trim()) {
+        const cleaned = rawVal.trim();
+        if (cleaned.includes(",") || cleaned.includes(" ") || cleaned.includes("-")) {
+          return cleaned.split(/[,\s-]+/).map(x => Number(x.trim())).filter(n => !Number.isNaN(n));
+        }
+        return cleaned.split("").map(Number).filter(n => !Number.isNaN(n));
+      }
+      return [];
+    }
+
+    function classifySide(nums, fallbackBigSmall) {
+      if (Array.isArray(nums) && nums.length >= 4) {
+        const ball4 = Number(nums[3]);
+        if (!Number.isNaN(ball4)) return ball4 >= 5 ? TAI : XIU;
+      }
+      const resTag = String(fallbackBigSmall?.result || fallbackBigSmall?.name || "").toLowerCase();
+      if (resTag === "big" || resTag === "tài" || resTag === "tai") return TAI;
+      if (resTag === "small" || resTag === "xỉu" || resTag === "xiu") return XIU;
+      return null;
+    }
+
+    function parsePayload(raw) {
+      const d = (raw?.data && typeof raw.data === "object" && !Array.isArray(raw.data))
+        ? raw.data
+        : (raw && typeof raw === "object" ? raw : {});
+
+      const mapFromApi = new Map();
+
+      const statBigSmall = d?.statisticsInfo?.total_sum?.statisticDataList?.bigSmall;
+      if (Array.isArray(statBigSmall)) {
+        for (const stItem of statBigSmall) {
+          const iss = String(stItem?.issue || "").trim();
+          const side = classifySide(null, stItem);
+          if (!iss || !side) continue;
+          const ball4Val = side === TAI ? 6 : 3;
+          mapFromApi.set(iss, {
+            issue: iss,
+            result: side,
+            ball4Val,
+            labelVi: vi(side),
+            numsText: `B4~${ball4Val}`,
+            nums: [0, 0, 0, ball4Val, 0]
+          });
+        }
+      }
+
+      const settledIssue = String(d?.last_issue || d?.prev_issue || "").trim() || "--";
+      const rawNums = d?.open_numbers_formatted ?? d?.last_open_numbers_formatted ?? d?.open_code ?? d?.code ?? "";
+      const nums = extractNumbers(rawNums);
+      const b4ResultObj = Array.isArray(d?.open_result?.bigSmall) ? d.open_result.bigSmall[3] : null;
+      const side = classifySide(nums, b4ResultObj);
+      const ball4Val = nums.length >= 4 ? nums[3] : (side === TAI ? 6 : (side === XIU ? 3 : null));
+      const numsText = nums.length ? nums.join(",") : (ball4Val !== null ? `B4=${ball4Val}` : "");
+
+      if (settledIssue !== "--" && side) {
+        mapFromApi.set(settledIssue, {
+          issue: settledIssue,
+          result: side,
+          ball4Val,
+          labelVi: vi(side),
+          numsText,
+          nums: nums.length >= 4 ? nums : [0, 0, 0, ball4Val, 0]
+        });
+      }
+
+      const sortedApiSeq = Array.from(mapFromApi.values())
+        .sort((a, b) => compareIssueIds(a.issue, b.issue))
+        .slice(-50);
+
+      const activeIssue = String(d?.issue || "").trim();
+      const nextInfoIssue = String(d?.next_issue_info?.issue || "").trim();
+      let nextIssue = "--";
+
+      if (activeIssue) nextIssue = activeIssue;
+      else if (nextInfoIssue) nextIssue = nextInfoIssue;
+      else if (settledIssue !== "--") nextIssue = incrementIssueId(settledIssue);
+
+      const countdownSec = Number(d?.second ?? d?.draw_countdown_second ?? 0) || 0;
+      const lotteryTitle = String(d?.name || "MB VIP 75s").trim();
+
+      return {
+        settledIssue,
+        nextIssue,
+        nums,
+        numsText,
+        side,
+        ball4Val,
+        sortedApiSeq,
+        countdownSec,
+        lotteryTitle
+      };
+    }
+
+    function getDisplayPrediction() {
+      if (currentForecastIssue !== "--" && pendingPredictions.has(currentForecastIssue)) {
+        return pendingPredictions.get(currentForecastIssue);
+      }
+      const computed = computePrediction(canonicalApiHistory);
+      return { issue: currentForecastIssue, ...computed };
+    }
+
+    function renderBubble() {
+      const now = Date.now();
+      if (outcomeMessage && now < outcomeAlertUntil) {
+        const isWin = outcomeMessage.status === "WIN";
+        robotBubble.className = isWin ? "win" : "lose";
+        robotBubble.innerHTML = `
+          <div class="bubble-issue">#${outcomeMessage.issue}</div>
+          <div class="bubble-pred">${isWin ? "ĐÚNG" : "SAI"} • B4=${outcomeMessage.ball4Val} (${outcomeMessage.actualVi})</div>
+          <div class="bubble-pattern">${outcomeMessage.patternLabel || ""}</div>
+          <div class="bubble-sub">${outcomeMessage.subLabel || ""}</div>
+        `;
+        return;
+      }
+
+      const pred = getDisplayPrediction();
+      robotBubble.className = pred.isSkip ? "skip" : (pred.isNoisy ? "noisy" : "");
+      const targetIssue = pred?.issue && pred.issue !== "--" ? `#${pred.issue}` : "#--";
+      const mainTitle = pred.isSkip
+        ? `BỎ QUA (${vi(pred.side)} ${pred.rate}%)`
+        : `${pred.pickVi} ${pred.rate}%`;
+
+      robotBubble.innerHTML = `
+        <div class="bubble-issue">${targetIssue} • Bóng 4</div>
+        <div class="bubble-pred">${mainTitle}</div>
+        <div class="bubble-pattern">${pred.patternLabel}</div>
+        <div class="bubble-sub">${pred.subLabel || ""}</div>
+      `;
+    }
+
+    function triggerOutcomeFor4Seconds(issue, status, actualVi, ball4Val, patternLabel, subLabel) {
+      outcomeMessage = { issue, status, actualVi, ball4Val, patternLabel, subLabel };
+      outcomeAlertUntil = Date.now() + 4000;
+      renderBubble();
+
+      clearTimeout(resetAlertTimer);
+      resetAlertTimer = setTimeout(() => {
+        outcomeMessage = null;
+        outcomeAlertUntil = 0;
+        renderBubble();
+      }, 4000);
+    }
+
+    async function updateBot() {
+      try {
+        const json = await fetchApi(API_URL);
+        const {
+          settledIssue,
+          nextIssue,
+          numsText,
+          side,
+          ball4Val,
+          sortedApiSeq,
+          countdownSec,
+          lotteryTitle
+        } = parsePayload(json);
+
+        if (sortedApiSeq.length > 0) {
+          canonicalApiHistory = sortedApiSeq;
+        }
+
+        const actualVi = side ? vi(side) : "--";
+        const b4Display = ball4Val !== null && ball4Val !== undefined ? ball4Val : "-";
+
+        const settledKey = settledIssue !== "--" && side ? `${settledIssue}:${side}:${numsText}` : "";
+        const isNewSettledResult = settledKey && settledKey !== lastSeenSettledKey;
+
+        diagText = `${lotteryTitle} (${canonicalApiHistory.length} kỳ) | #${settledIssue}: B4=${b4Display} (${actualVi}) | ${countdownSec}s`;
+
+        if (sortedApiSeq.length > 0 && pendingPredictions.size > 0) {
+          for (const item of sortedApiSeq) {
+            const matchedPred = pendingPredictions.get(item.issue);
+            if (!matchedPred) continue;
+
+            const isWin = matchedPred.side === item.result;
+
+            if (!matchedPred.isSkip) {
+              if (item.issue === settledIssue && isNewSettledResult) {
+                triggerOutcomeFor4Seconds(
+                  item.issue,
+                  isWin ? "WIN" : "LOSE",
+                  item.labelVi,
+                  item.ball4Val,
+                  matchedPred.patternLabel,
+                  matchedPred.subLabel
+                );
+              }
+
+              const alreadyLogged = evalHistory.some(h => h.issue === item.issue);
+              if (!alreadyLogged) {
+                evalHistory.unshift({
+                  issue: item.issue,
+                  pickVi: matchedPred.pickVi,
+                  rate: matchedPred.rate,
+                  patternLabel: matchedPred.patternLabel,
+                  actualVi: item.labelVi,
+                  ball4Val: item.ball4Val,
+                  numsText: item.numsText,
+                  isWin,
+                  time: new Date().toLocaleTimeString("vi-VN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit"
+                  })
+                });
+                saveEvalHistory();
+              }
+            }
+
+            pendingPredictions.delete(item.issue);
+          }
+        }
+
+        if (isNewSettledResult) {
+          lastSeenSettledKey = settledKey;
+          saveLastSeenSettledKey(settledKey);
+          for (const key of pendingPredictions.keys()) {
+            if (compareIssueIds(key, settledIssue) <= 0) pendingPredictions.delete(key);
+          }
+        }
+
+        const forecastIssue = (nextIssue && nextIssue !== "--")
+          ? nextIssue
+          : (settledIssue !== "--" ? incrementIssueId(settledIssue) : "--");
+
+        currentForecastIssue = forecastIssue;
+
+        if (forecastIssue !== "--" && canonicalApiHistory.length > 0) {
+          const latestApiIssue = canonicalApiHistory[canonicalApiHistory.length - 1].issue;
+          const existing = pendingPredictions.get(forecastIssue);
+          if (!existing || existing.baseIssue !== latestApiIssue) {
+            const nextPred = computePrediction(canonicalApiHistory);
+            pendingPredictions.set(forecastIssue, {
+              issue: forecastIssue,
+              baseIssue: latestApiIssue,
+              ...nextPred
+            });
+          }
+        }
+
+        if (!historyModal.classList.contains("hidden")) {
+          renderHistoryModal();
+        } else {
+          historyBadge.textContent = String(evalHistory.filter(i => !i.isSkip).length);
+        }
+
+        renderBubble();
+      } catch (err) {
+        diagText = `API Lỗi/CORS: ${err?.message || "Không tải được"}`;
+        if (!historyModal.classList.contains("hidden")) {
+          renderHistoryModal();
+        }
+        renderBubble();
+      }
+    }
+
+    updateSafeLockButtonUI();
+    applySavedWidgetPos();
+    renderHistoryModal();
+    renderBubble();
+    updateBot();
+    window._botPollTimer = setInterval(updateBot, 2200);
+  </script>
+</body>
+</html>
